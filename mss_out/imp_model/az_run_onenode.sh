@@ -34,8 +34,11 @@ sudo cp /shared/imp/imp_msstudio_init-master/mss_out/imp_model/*.* /shared/imp/i
 
 #sudo /shared/anaconda/bin/mpiexec -n 8 /shared/anaconda/bin/python prep_hyperp_imp_v2_14_0ux.py --count=1 --name=DemoImpModel --config=ConfigImp.yaml >/shared/imp/imp_msstudio_init-master/mss_out/imp_model$runnum/trace.log 2>&1
 
-# run imp mpi 
-sudo /shared/anaconda/bin/mpiexec -n 2 /shared/anaconda/bin/python prep_hyperp_imp_v2_16_0ux.py --count=1 --name=DemoImpModel --config=ConfigImp.yaml --testing --skipmcrun >/shared/imp/imp_msstudio_init-master/mss_out/imp_model$runnum/trace.log 2>&1
+# run imp mpi
+# sudo /home/ubuntu/anaconda3/bin/mpiexec -n 2 /home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model/python prep_hyperp_imp_v2_16_0ux.py --count=1 --name=DemoImpModel --config=ConfigImp.yaml --testing --skipmcrun >/home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$runnum/trace.log 2>&1
+
+#run imp no mpiexec
+sudo /home/ubuntu/anaconda3/bin/python prep_hyperp_imp_v2_16_0ux.py --count=1 --name=DemoImpModel --config=ConfigImp.yaml --testing --skipmcrun >/home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$runnum/trace.log 2>&1
 
 #sudo /home/ec2-user/imp214/imp_release/setup_environment.sh /shared/anaconda/bin/mpiexec -n 4 /shared/anaconda/bin/python prep_hyperp_imp_v2_14_0ux.py --count=1 --name=DemoImpModel --config=ConfigImp.yaml --testing >/shared/imp/imp_msstudio_init-master/mss_out/imp_model$runnum/trace.log 2>&1
 
