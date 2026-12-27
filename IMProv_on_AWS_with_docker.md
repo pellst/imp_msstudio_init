@@ -100,6 +100,52 @@ docker info
 
 ```
 
+
+**steps to install docker on azure**
+```
+#/usr/bin/bash -x
+
+# remove any previous docker installed
+sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
+
+# Add Docker's official GPG key:
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+# Add the repository to Apt sources:
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+#sudo docker run hello-world
+
+sudo usermod -aG docker $USER
+newgrp docker
+
+#sudo systemctl status docker
+# fetch imp docker instance 
+docker pull pellst/anaimpv020:latest
+
+docker images
+
+# launch imp docker instance
+#docker run --name anaimpv020 -p 8888:8888 --env="DISPLAY"       -v "$PWD/notebooks:/home/ubuntu/notebooks" -d eb482689f2ff
+#docker container ls -a
+# confirm docker available 
+docker info
+
+
+```
+
 for docker image: pellst/anaimp:anaimpv010
 * Anaconda Version : https://repo.anaconda.com/archive/Anaconda3-2019.03-Linux-x86_64.sh 
 * Python Version: 3.7
@@ -135,7 +181,7 @@ docker run --name anaimp -p 8888:8888 --env="DISPLAY"       -v "$PWD/notebooks:/
 docker container ls -a
 
 #CONTAINER ID   IMAGE          COMMAND                  CREATED         STATUS                     PORTS                                       NAMES
-#a848d063379e   13dd48a06af4   "jupyter notebook --…"   2 minutes ago   Up 2 minutes               0.0.0.0:8888->8888/tcp, :::8888->8888/tcp   anaimp
+#a848d063379e   13dd48a06af4   "jupyter notebook --â€¦"   2 minutes ago   Up 2 minutes               0.0.0.0:8888->8888/tcp, :::8888->8888/tcp   anaimp
 
 
 
@@ -266,6 +312,37 @@ sudo cp /home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$ru
 
 ```
 
+**Content of az_run_onenode.sh for docker version on azure**
+```
+#/usr/bin/bash -x
+runnum=$1
+# pip install awscli --upgrade --user
+
+export PYTHONPATH="/home/ubuntu/anaconda3"
+export PATH="/home/ubuntu/anaconda3/bin:$PATH"
+#/home/ubuntu/anaconda3/bin/conda init bash
+#/home/ubuntu/anaconda3/bin/conda activate
+/home/ubuntu/anaconda3/bin/conda --version
+
+/home/ubuntu/anaconda3/bin/conda list imp
+
+
+
+
+sudo mkdir /home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$runnum
+sudo chmod 777 /home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$runnum
+cd      /home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$runnum
+sudo cp /home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model/*.* /home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$runnum
+
+#sudo /home/ubuntu/anaconda3/bin/mpiexec -n 8 /shared/anaconda/bin/python prep_hyperp_imp_v2_14_0ux.py --count=1 --name=DemoImpModel --config=ConfigImp.yaml >/home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$runnum/trace.log 2>&1
+
+# run imp mpi
+sudo /home/ubuntu/anaconda3/bin/mpiexec -n 2 /home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model/python prep_hyperp_imp_v2_16_0ux.py --count=1 --name=DemoImpModel --config=ConfigImp.yaml --testing --skipmcrun >/home/ubuntu/notebooks/imp/imp_msstudio_init-master/mss_out/imp_model$runnum/trace.log 2>&1
+
+
+exit 
+
+```
 
 The jcl_docker.sh script is added to the /shared/notebooks folder and is used to run the job from outside the container.
 We call it and provide a parameter for the runnum: ./jcl_docker.sh 241
